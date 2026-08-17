@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import io.qameta.allure.Step;
 import java.time.Duration;
 
 public class NavigationPage {
@@ -25,24 +26,29 @@ public class NavigationPage {
     public NavigationPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        TestConfig.initRestAssured();
     }
 
+    @Step("Открытие главной страницы")
     public NavigationPage openMainPage() {
-        driver.get("https://qa-stellarburgers.education-services.ru/");
+        driver.get(TestConfig.BASE_URL);
         wait.until(ExpectedConditions.visibilityOfElementLocated(mainHeader));
         return this;
     }
 
+    @Step("Клик на кнопку 'Войти в аккаунт'")
     public NavigationPage clickLoginButtonOnMain() {
         wait.until(ExpectedConditions.elementToBeClickable(loginButtonOnMain)).click();
         return this;
     }
 
+    @Step("Клик на 'Личный кабинет'")
     public NavigationPage clickPersonalAccount() {
         wait.until(ExpectedConditions.elementToBeClickable(personalAccountButton)).click();
         return this;
     }
 
+    @Step("Клик на 'Конструктор'")
     public NavigationPage clickConstructor() {
         try {
             wait.until(ExpectedConditions.elementToBeClickable(constructorLink)).click();
@@ -52,11 +58,32 @@ public class NavigationPage {
         return this;
     }
 
+    @Step("Клик на логотип")
     public NavigationPage clickLogo() {
         wait.until(ExpectedConditions.elementToBeClickable(logoButton)).click();
         return this;
     }
 
+
+    @Step("Заполнение поля Email: {email}")
+    public NavigationPage fillEmail(String email) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(emailField)).sendKeys(email);
+        return this;
+    }
+
+    @Step("Заполнение поля Пароль")
+    public NavigationPage fillPassword(String password) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField)).sendKeys(password);
+        return this;
+    }
+
+    @Step("Клик на кнопку 'Войти'")
+    public NavigationPage clickLoginButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
+        return this;
+    }
+
+    @Step("Проверка загрузки главной страницы")
     public boolean isMainPageLoaded() {
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(mainHeader)).isDisplayed();
@@ -65,29 +92,7 @@ public class NavigationPage {
         }
     }
 
-    public NavigationPage fillEmail(String email) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(emailField)).sendKeys(email);
-        return this;
-    }
-
-    public NavigationPage fillPassword(String password) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField)).sendKeys(password);
-        return this;
-    }
-
-    public NavigationPage clickLoginButton() {
-        wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
-        return this;
-    }
-
-    public NavigationPage login(String email, String password) {
-        fillEmail(email);
-        fillPassword(password);
-        clickLoginButton();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(personalAccountButton));
-        return this;
-    }
-
+    @Step("Проверка отображения страницы входа")
     public boolean isLoginPageDisplayed() {
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(loginHeader)).isDisplayed();
@@ -96,6 +101,7 @@ public class NavigationPage {
         }
     }
 
+    @Step("Проверка отображения страницы профиля")
     public boolean isProfilePageDisplayed() {
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(logoutButton)).isDisplayed();
@@ -104,7 +110,62 @@ public class NavigationPage {
         }
     }
 
+    @Step("Получение текущего URL")
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
+    }
+
+
+    @Step("Выполнение входа с email: {email}")
+    public NavigationPage login(String email, String password) {
+        fillEmail(email);
+        fillPassword(password);
+        clickLoginButton();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(personalAccountButton));
+        return this;
+    }
+
+    @Step("Вход через главную кнопку")
+    public NavigationPage loginThroughMainButton(String email, String password) {
+        clickLoginButtonOnMain();
+        login(email, password);
+        return this;
+    }
+
+    @Step("Переход в личный кабинет")
+    public NavigationPage goToProfile() {
+        clickPersonalAccount();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(logoutButton));
+        return this;
+    }
+
+    @Step("Переход в конструктор из личного кабинета")
+    public NavigationPage goToConstructorFromProfile() {
+        clickConstructor();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(mainHeader));
+        return this;
+    }
+
+    @Step("Переход на главную через логотип из личного кабинета")
+    public NavigationPage goToMainViaLogoFromProfile() {
+        clickLogo();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(mainHeader));
+        return this;
+    }
+
+    @Step("Полный сценарий: вход -> профиль -> конструктор")
+    public NavigationPage fullNavigateToConstructorFlow(String email, String password) {
+        loginThroughMainButton(email, password);
+        goToProfile();
+        goToConstructorFromProfile();
+        return this;
+    }
+
+    @Step("Полный сценарий: вход -> профиль -> логотип")
+    public NavigationPage fullNavigateToMainViaLogoFlow(String email, String password) {
+        loginThroughMainButton(email, password);
+        goToProfile();
+        goToMainViaLogoFromProfile();
+        return this;
     }
 }

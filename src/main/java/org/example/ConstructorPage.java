@@ -4,9 +4,14 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import io.qameta.allure.Step;
 import java.time.Duration;
 
+import static org.junit.Assert.assertTrue;
+
 public class ConstructorPage {
+    private static final String MAIN_PAGE_URL = TestConfig.BASE_URL;
+
     private final WebDriver driver;
     private final WebDriverWait wait;
 
@@ -27,94 +32,61 @@ public class ConstructorPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    @Step("Открытие главной страницы")
     public ConstructorPage openMainPage() {
-        driver.get("https://qa-stellarburgers.education-services.ru/");
+        driver.get(MAIN_PAGE_URL);
         wait.until(ExpectedConditions.visibilityOfElementLocated(mainHeader));
         return this;
     }
 
+    @Step("Клик на таб 'Булки'")
     public ConstructorPage clickBunsTab() {
         wait.until(ExpectedConditions.elementToBeClickable(bunsTab)).click();
-        waitForTabUpdate();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(activeTab, "Булки"));
         return this;
     }
 
+    @Step("Клик на таб 'Соусы'")
     public ConstructorPage clickSaucesTab() {
         wait.until(ExpectedConditions.elementToBeClickable(saucesTab)).click();
-        waitForTabUpdate();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(activeTab, "Соусы"));
         return this;
     }
 
+    @Step("Клик на таб 'Начинки'")
     public ConstructorPage clickFillingsTab() {
         wait.until(ExpectedConditions.elementToBeClickable(fillingsTab)).click();
-        waitForTabUpdate();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(activeTab, "Начинки"));
         return this;
     }
 
-    private void waitForTabUpdate() {
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+    @Step("Проверка, что активен таб с текстом: {expectedText}")
+    public ConstructorPage verifyActiveTab(String expectedText) {
+        String actualText = wait.until(ExpectedConditions.visibilityOfElementLocated(activeTab)).getText();
+        assertTrue("Активный таб '" + actualText + "' не соответствует ожидаемому '" + expectedText + "'",
+                actualText.equals(expectedText));
+        return this;
     }
 
-    public boolean isBunsTabActive() {
-        try {
-            String activeTabText = wait.until(ExpectedConditions.visibilityOfElementLocated(activeTab)).getText();
-            return activeTabText.equals("Булки");
-        } catch (Exception e) {
-            return false;
+    @Step("Проверка видимости раздела: {sectionName}")
+    public ConstructorPage verifySectionVisible(String sectionName) {
+        By sectionLocator;
+        switch (sectionName) {
+            case "Булки":
+                sectionLocator = bunsSection;
+                break;
+            case "Соусы":
+                sectionLocator = saucesSection;
+                break;
+            case "Начинки":
+                sectionLocator = fillingsSection;
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестный раздел: " + sectionName);
         }
+        assertTrue("Раздел '" + sectionName + "' не отображается",
+                wait.until(ExpectedConditions.visibilityOfElementLocated(sectionLocator)).isDisplayed());
+        return this;
     }
 
-    public boolean isSaucesTabActive() {
-        try {
-            String activeTabText = wait.until(ExpectedConditions.visibilityOfElementLocated(activeTab)).getText();
-            return activeTabText.equals("Соусы");
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public boolean isFillingsTabActive() {
-        try {
-            String activeTabText = wait.until(ExpectedConditions.visibilityOfElementLocated(activeTab)).getText();
-            return activeTabText.equals("Начинки");
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public boolean isBunsSectionVisible() {
-        try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(bunsSection)).isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public boolean isSaucesSectionVisible() {
-        try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(saucesSection)).isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public boolean isFillingsSectionVisible() {
-        try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(fillingsSection)).isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public String getActiveTabText() {
-        try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(activeTab)).getText();
-        } catch (Exception e) {
-            return "";
-        }
-    }
 }

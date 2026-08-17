@@ -44,27 +44,48 @@ public class WebDriverCreator {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--start-maximized");
         options.addArguments("--remote-allow-origins=*");
+        // Настройки безопасности и игнорирование SSL/сертификатов
+        options.addArguments("--ignore-certificate-errors");
+        options.addArguments("--ignore-ssl-errors");
+        options.addArguments("--allow-insecure-localhost");
+
+        // Отключаем прокси
+        options.addArguments("--no-proxy-server");
+
+        // Дополнительные опции для стабильной работы
+        options.addArguments("--disable-blink-features=AutomationControlled");
+        options.addArguments("--disable-extensions");
+        options.addArguments("--disable-gpu");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--remote-allow-origins=*");
+
+        // Дополнительные настройки безопасности
+        options.addArguments("--disable-web-security");
+        options.addArguments("--disable-features=VizDisplayCompositor");
+        options.addArguments("--disable-features=IsolateOrigins,site-per-process");
+
         return new ChromeDriver(options);
     }
 
     private static WebDriver createYandexDriver() {
-        String browserPath = System.getenv("YANDEX_BROWSER_PATH");
-        if (browserPath == null || browserPath.trim().isEmpty()) {
-            browserPath = "C:/Program Files/Yandex/YandexBrowser/Application/browser.exe";
-            System.out.println("Использую путь к Яндекс Браузеру по умолчанию: " + browserPath);
-        } else {
-            System.out.println("Использую путь из переменной окружения: " + browserPath);
+        String yandexBrowserPath = System.getenv("YANDEX_BROWSER_PATH");
+        if (yandexBrowserPath == null || yandexBrowserPath.trim().isEmpty()) {
+            throw new RuntimeException("Переменная окружения YANDEX_BROWSER_PATH не установлена");
         }
 
+        String chromeDriverPath = System.getenv("CHROME_DRIVER_PATH");
+        if (chromeDriverPath != null && !chromeDriverPath.trim().isEmpty()) {
+            System.setProperty("webdriver.chrome.driver", chromeDriverPath);
+        }
+
+
         ChromeOptions options = new ChromeOptions();
-        options.setBinary(browserPath);
+        options.setBinary(yandexBrowserPath);
         options.addArguments("--start-maximized");
         options.addArguments("--remote-allow-origins=*");
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
-
-
-        System.setProperty("webdriver.chrome.driver", "C:/drivers/chromedriver.exe");
 
         return new ChromeDriver(options);
     }

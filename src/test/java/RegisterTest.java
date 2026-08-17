@@ -1,76 +1,65 @@
+import org.example.RegistrationPage;
+import org.example.TestConfig;
 import org.example.WebDriverCreator;
-import io.restassured.RestAssured;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.openqa.selenium.WebDriver;
-import org.example.RegistrationPage;
-import java.util.UUID;
+import io.qameta.allure.Description;
+import io.restassured.response.Response;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 public class RegisterTest {
     private WebDriver driver;
-    private RegistrationPage page;
-    private String email;
-    private String password = "password123";
+    private RegistrationPage registrationPage;
+    private String testEmail;
 
     @Before
     public void setUp() {
+        TestConfig.initRestAssured();
         driver = WebDriverCreator.createWebDriver();
-        assertNotNull("Драйвер не создан", driver);
-        page = new RegistrationPage(driver);
-        email = "user" + UUID.randomUUID().toString().substring(0, 8) + "@test.com";
+        registrationPage = new RegistrationPage(driver);
+        registrationPage.open();
     }
 
     @After
     public void tearDown() {
-        if (email != null) {
-            deleteUser();
+        if (TestConfig.getAccessToken() != null) {
+            try {
+                TestConfig.deleteTestUser();
+                System.out.println("Пользователь удален через API");
+            } catch (Exception e) {
+                System.err.println("Ошибка при удалении пользователя: " + e.getMessage());
+            }
+            TestConfig.clearToken();
         }
+
         if (driver != null) {
             driver.quit();
         }
     }
 
     @Test
-    public void successfulRegistration() {
-        page.open();
-        page.fillName("Test User");
-        page.fillEmail(email);
-        page.fillPassword(password);
-        page.clickSubmit();
+    @Description("Проверка успешной регистрации с корректными данными")
+    public void shouldRegisterSuccessfully() {
+        String email = TestConfig.generateTestEmail();
+        String password = "Test1234";
+        String name = "Test User";
+        testEmail = email;
+        registrationPage.registerAndVerifyLoginPage(name, email, password);
+        assertTrue("Страница входа не открылась", registrationPage.isLoginPageDisplayed());
 
-        assertTrue(page.isLoginPageDisplayed());
     }
 
     @Test
-    public void errorWithInvalidPassword() {
-        page.open();
-        page.fillName("Test User");
-        page.fillEmail(email);
-        page.fillPassword("12345");
-        page.clickSubmit();
-
-        assertTrue(page.isPasswordErrorDisplayed());
-    }
-
-    private void deleteUser() {
-        try {
-            String token = RestAssured.given()
-                    .contentType("application/json")
-                    .body("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}")
-                    .post("https://qa-stellarburgers.education-services.ru/api/auth/login")
-                    .jsonPath().getString("accessToken");
-
-            if (token != null) {
-                RestAssured.given()
-                        .header("Authorization", token)
-                        .delete("https://qa-stellarburgers.education-services.ru/api/auth/user");
-            }
-        } catch (Exception e) {
-            System.out.println("User not deleted: " + e.getMessage());
-        }
+    @Description("Проверка ошибки при регистрации с некорректным паролем (менее 6 символов)")
+    public void shouldShowErrorForInvalidPassword() {
+        String email = TestConfig.generateTestEmail();
+        String invalidPassword = "12345"; // Пароль меньше 6 символов
+        String name = "Test User";
+        testEmail = email;
+        registrationPage.registerAndVerifyPasswordError(name, email, invalidPassword);
+        assertTrue("Ошибка для пароля не отобразилась", registrationPage.isPasswordErrorDisplayed());
     }
 }
