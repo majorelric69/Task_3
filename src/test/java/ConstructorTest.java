@@ -26,13 +26,7 @@ public class ConstructorTest {
 
     @After
     public void tearDown() {
-        if (TestConfig.getAccessToken() != null) {
-            Response response = TestConfig.deleteTestUser();
-            System.out.println("Пользователь удален. Статус: " + response.getStatusCode());
-            TestConfig.clearToken();
-        }
-
-        if (driver != null) {
+            if (driver != null) {
             driver.quit();
         }
     }

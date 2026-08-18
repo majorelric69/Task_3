@@ -33,6 +33,16 @@ public class PersonalAccountTest {
 
     @After
     public void tearDown() {
+        if (TestConfig.getAccessToken() != null) {
+            try {
+                TestConfig.deleteTestUser();
+                System.out.println("Пользователь удален через API");
+            } catch (Exception e) {
+                System.err.println("Ошибка при удалении пользователя: " + e.getMessage());
+            }
+            TestConfig.clearToken();
+        }
+
         if (driver != null) {
             driver.quit();
         }
