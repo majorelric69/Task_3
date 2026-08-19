@@ -14,6 +14,7 @@ public class RegisterTest {
     private WebDriver driver;
     private RegistrationPage registrationPage;
     private String testEmail;
+    private String testPassword;
 
     @Before
     public void setUp() {
@@ -47,8 +48,10 @@ public class RegisterTest {
         String password = "Test1234";
         String name = "Test User";
         testEmail = email;
+        testPassword = password;
         registrationPage.registerAndVerifyLoginPage(name, email, password);
         assertTrue("Страница входа не открылась", registrationPage.isLoginPageDisplayed());
+        TestConfig.loginUser(testEmail, testPassword);
 
     }
 
@@ -61,5 +64,6 @@ public class RegisterTest {
         testEmail = email;
         registrationPage.registerAndVerifyPasswordError(name, email, invalidPassword);
         assertTrue("Ошибка для пароля не отобразилась", registrationPage.isPasswordErrorDisplayed());
+        System.out.println("Пользователь не создан (некорректный пароль), удаление не требуется");
     }
 }

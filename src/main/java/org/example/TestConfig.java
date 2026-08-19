@@ -42,4 +42,14 @@ public class TestConfig {
     public static void clearToken() {
         accessToken = null;
     }
+    public static Response loginUser(String email, String password) {
+        UserRegistrationRequest loginRequest = new UserRegistrationRequest(email, password, null);
+        Response response = RestAssured.given()
+                .header("Content-type", "application/json")
+                .body(loginRequest)
+                .post("/api/auth/login");
+
+        accessToken = response.jsonPath().getString("accessToken");
+        return response;
+    }
 }
